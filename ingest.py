@@ -5,43 +5,50 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_openai import OpenAIEmbeddings
 from langchain_chroma import Chroma
 
-# Load environment variables
-load_dotenv()
 
-# -----------------------------
-# Step 1 : Load PDF Documents
-# -----------------------------
-loader = PyPDFDirectoryLoader("docs")
-documents = loader.load()
+def build_vector_db():
 
-print(f"Total Pages Loaded : {len(documents)}")
+    # Load environment variables
+    load_dotenv()
 
-# -----------------------------
-# Step 2 : Split into Chunks
-# -----------------------------
-text_splitter = RecursiveCharacterTextSplitter(
-    chunk_size=500,
-    chunk_overlap=100
-)
+    # -----------------------------
+    # Step 1 : Load PDF Documents
+    # -----------------------------
+    loader = PyPDFDirectoryLoader("docs")
+    documents = loader.load()
 
-chunks = text_splitter.split_documents(documents)
+    print(f"Total Pages Loaded : {len(documents)}")
 
-print(f"Total Chunks Created : {len(chunks)}")
+    # -----------------------------
+    # Step 2 : Split into Chunks
+    # -----------------------------
+    text_splitter = RecursiveCharacterTextSplitter(
+        chunk_size=500,
+        chunk_overlap=100
+    )
 
-# -----------------------------
-# Step 3 : Create Embedding Model
-# -----------------------------
-embedding_model = OpenAIEmbeddings(
-    model="text-embedding-3-small"
-)
+    chunks = text_splitter.split_documents(documents)
 
-# -----------------------------
-# Step 4 : Store in ChromaDB
-# -----------------------------
-vector_store = Chroma.from_documents(
-    documents=chunks,
-    embedding=embedding_model,
-    persist_directory="chroma_db"
-)
+    print(f"Total Chunks Created : {len(chunks)}")
 
-print("\nVector Database Created Successfully!")    
+    # -----------------------------
+    # Step 3 : Create Embeddings
+    # -----------------------------
+    embedding_model = OpenAIEmbeddings(
+        model="text-embedding-3-small"
+    )
+
+    # -----------------------------
+    # Step 4 : Store in ChromaDB
+    # -----------------------------
+    Chroma.from_documents(
+        documents=chunks,
+        embedding=embedding_model,
+        persist_directory="chroma_db"
+    )
+
+    print("Vector Database Created Successfully!")
+
+
+if __name__ == "__main__":
+    build_vector_db()

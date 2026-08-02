@@ -1,3 +1,5 @@
+import os
+from ingest import build_vector_db
 import streamlit as st
 
 from dotenv import load_dotenv
@@ -26,6 +28,11 @@ for message in st.session_state.messages:
 
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
+
+# Create vector database if it doesn't exist
+if not os.path.exists("chroma_db"):
+    with st.spinner("Preparing knowledge base... Please wait."):
+        build_vector_db()
 
 # Load embedding model
 embedding_model = OpenAIEmbeddings(
